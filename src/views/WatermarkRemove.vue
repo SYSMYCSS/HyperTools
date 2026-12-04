@@ -149,6 +149,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import ToolIcon from '../components/ToolIcon.vue'
+import { ensureModelBlobUrl } from '../lib/modelCache.js'
 
 const fileInput = ref(null)
 const viewCanvas = ref(null)
@@ -381,6 +382,24 @@ function loadImage(src) {
 }
 
 /**
+ * OpenCV.js 有 10.8MB，托管平台不允许单文件超过 5MB（会自动跳过上传），
+ * 所以正式环境改为从 npmmirror 下载一次并写进 Cache Storage，
+ * 再用 blob: URL 挂 <script>；开发环境仍用本地 public/opencv 副本。
+ */
+const OPENCV_MIRROR =
+  'https://registry.npmmirror.com/@techstark/opencv-js/4.12.0-release.1/files/dist/opencv.js'
+const OPENCV_BYTES = 10872779
+
+async function opencvScriptUrl() {
+  if (import.meta.env.DEV) return assetUrl('opencv/opencv.js')
+  const { url } = await ensureModelBlobUrl(OPENCV_MIRROR, {
+    expectedBytes: OPENCV_BYTES,
+    cacheName: 'hypertools-opencv-v1'
+  })
+  return url
+}
+
+/**
  * OpenCV.js 体积较大，只在第一次去除水印时加载，避免影响其他工具打开速度。
  */
 function loadOpenCV() {
@@ -388,30 +407,35 @@ function loadOpenCV() {
   // 所以这里用普通对象包一层。
   if (window.cv?.Mat) return Promise.resolve({ cv: window.cv })
   if (cvLoading) return cvLoading
-  cvLoading = new Promise((resolve, reject) => {
-    let script = document.querySelector('script[data-opencv]')
-    if (!script) {
-      script = document.createElement('script')
-      script.src = assetUrl('opencv/opencv.js')
-      script.async = true
-      script.dataset.opencv = '1'
-      script.onerror = () => reject(new Error('OpenCV 引擎加载失败'))
-      document.head.appendChild(script)
-    }
-    const started = Date.now()
-    const timer = window.setInterval(() => {
-      if (window.cv?.Mat) {
-        window.clearInterval(timer)
-        resolve({ cv: window.cv })
-      } else if (Date.now() - started > 30000) {
-        window.clearInterval(timer)
-        reject(new Error('OpenCV 引擎初始化超时'))
-      }
-    }, 100)
-  }).catch((err) => {
-    cvLoading = null
-    throw err
-  })
+  cvLoading = opencvScriptUrl()
+    .then(
+      (src) =>
+        new Promise((resolve, reject) => {
+          let script = document.querySelector('script[data-opencv]')
+          if (!script) {
+            script = document.createElement('script')
+            script.src = src
+            script.async = true
+            script.dataset.opencv = '1'
+            script.onerror = () => reject(new Error('OpenCV 引擎加载失败'))
+            document.head.appendChild(script)
+          }
+          const started = Date.now()
+          const timer = window.setInterval(() => {
+            if (window.cv?.Mat) {
+              window.clearInterval(timer)
+              resolve({ cv: window.cv })
+            } else if (Date.now() - started > 30000) {
+              window.clearInterval(timer)
+              reject(new Error('OpenCV 引擎初始化超时'))
+            }
+          }, 100)
+        })
+    )
+    .catch((err) => {
+      cvLoading = null
+      throw err
+    })
   return cvLoading
 }
 

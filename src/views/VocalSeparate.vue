@@ -22,7 +22,7 @@
         <section class="cv-panel">
           <div class="cv-head">
             <h3>分离模型 <span class="cv-count">{{ MODEL_LABEL }}</span></h3>
-            <span class="cv-hint">首次使用需从魔搭下载约 56MB 权重，之后走浏览器缓存</span>
+            <span class="cv-hint">首次使用需从魔搭下载约 56MB 权重（另需约 27MB WASM 运行时），之后走浏览器缓存</span>
           </div>
           <div class="model-row">
             <div class="model-meta">

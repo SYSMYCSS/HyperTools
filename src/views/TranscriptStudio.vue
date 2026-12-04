@@ -115,7 +115,7 @@
               <span>{{ Math.round(modelProgress * 100) }}% · {{ formatMB(modelLoaded) }} / {{ formatMB(modelTotal) }}</span>
             </div>
             <p v-if="modelState === 'downloading'" class="tx-model-note">
-              首次加载约 {{ currentModel.sizeMB }} MB；若长时间停在 0%，请检查网络后点“重试加载”。
+              首次加载约 {{ currentModel.sizeMB }} MB，另需下载约 27 MB 的 WASM 运行时（之后同样走缓存）；若长时间停在 0%，请检查网络后点“重试加载”。
             </p>
             <p v-if="modelState === 'downloading' && modelStage" class="tx-model-note">{{ modelStage }}</p>
             <p v-if="modelError" class="tx-model-error">{{ modelError }}</p>

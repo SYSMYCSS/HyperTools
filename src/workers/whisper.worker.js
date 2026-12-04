@@ -8,6 +8,7 @@
  */
 import { pipeline, env } from '@huggingface/transformers'
 import { REMOTE_ASR } from '../lib/modelSources.js'
+import { ortWasmUrl } from '../lib/ortWasm.js'
 
 const LOCAL_MODEL_ID = 'whisper-small'
 const REMOTE_MODEL_ID = REMOTE_ASR.whisper.modelId
@@ -29,7 +30,7 @@ function post(type, payload = {}) {
   self.postMessage({ type, id: currentId, ...payload })
 }
 
-function configureEnv({ source, modelBaseUrl, ortBaseUrl }) {
+function configureEnv({ source, modelBaseUrl, ortBaseUrl, wasmUrl }) {
   env.useBrowserCache = true
   env.cacheKey = 'hypertools-asr-cache'
   env.useFS = false
@@ -41,7 +42,8 @@ function configureEnv({ source, modelBaseUrl, ortBaseUrl }) {
   if (ortBaseUrl) {
     env.backends.onnx.wasm.wasmPaths = {
       mjs: `${ortBaseUrl}ort-wasm-simd-threaded.asyncify.mjs`,
-      wasm: `${ortBaseUrl}ort-wasm-simd-threaded.asyncify.wasm`
+      // wasm 有 27MB，托管平台传不上去，统一走镜像下载后的 blob: URL
+      wasm: wasmUrl || `${ortBaseUrl}ort-wasm-simd-threaded.asyncify.wasm`
     }
   }
   // 不依赖 COOP/COEP，单线程最稳；WebGPU 不可用时也不会因为 SharedArrayBuffer 失败。
@@ -105,7 +107,19 @@ async function loadModel(msg) {
 
   loadPromise = (async () => {
     cancelled = false
-    configureEnv({ source, modelBaseUrl: msg.modelBaseUrl, ortBaseUrl: msg.ortBaseUrl })
+    post('load-stage', { text: '正在准备 WASM 运行时' })
+    const wasmUrl = await ortWasmUrl('tx', (info) => {
+      const percent = Math.round((info?.progress || 0) * 100)
+      post('load-stage', {
+        text: info?.fromCache ? 'WASM 运行时已就绪' : `正在下载 WASM 运行时 ${percent}%`
+      })
+    })
+    configureEnv({
+      source,
+      modelBaseUrl: msg.modelBaseUrl,
+      ortBaseUrl: msg.ortBaseUrl,
+      wasmUrl
+    })
     const modelId = source === 'local' ? LOCAL_MODEL_ID : REMOTE_MODEL_ID
     const progress_callback = progressHandler()
     const options = {

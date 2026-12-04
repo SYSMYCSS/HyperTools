@@ -10,9 +10,9 @@
  * 特征实现参照 fonnx（Apache-2.0）的 sense_voice_features。
  */
 import * as ort from 'onnxruntime-web/webgpu'
-import asyncifyWasmUrl from '../ort/ort-wasm-simd-threaded.asyncify.wasm?url'
 import asyncifyLoaderUrl from '../ort/ort-wasm-simd-threaded.asyncify.mjs?url'
 import { fetchModelBuffer, fetchModelText } from '../lib/modelCache.js'
+import { ortWasmUrl } from '../lib/ortWasm.js'
 
 const SAMPLE_RATE = 16000
 const CHUNK_SECONDS = 30
@@ -75,6 +75,7 @@ let loaded = false
 let cancelled = false
 let currentId = 0
 let ortReady = false
+let ortInit = null
 let filterBank = null
 let backend = 'WASM'
 let threadCount = 1
@@ -84,15 +85,25 @@ function post(type, payload = {}) {
 }
 
 function ensureOrt() {
-  if (ortReady) return
-  ort.env.wasm.wasmPaths = { mjs: asyncifyLoaderUrl, wasm: asyncifyWasmUrl }
-  // 有 COOP/COEP 时 SharedArrayBuffer 可用，WASM 才能开多线程；否则只能单线程。
-  const cores = (navigator.hardwareConcurrency || 2)
-  threadCount = self.crossOriginIsolated ? Math.max(1, Math.min(8, cores - 1)) : 1
-  ort.env.wasm.numThreads = threadCount
-  ort.env.wasm.simd = true
-  ort.env.logLevel = 'error'
-  ortReady = true
+  if (ortInit) return ortInit
+  ortInit = (async () => {
+    // wasm 有 27MB，托管平台传不上去，统一走镜像下载后的 blob: URL
+    const wasmUrl = await ortWasmUrl('app', (info) => {
+      const percent = Math.round((info?.progress || 0) * 100)
+      post('load-stage', {
+        text: info?.fromCache ? 'WASM 运行时已就绪' : `正在下载 WASM 运行时 ${percent}%`
+      })
+    })
+    ort.env.wasm.wasmPaths = { mjs: asyncifyLoaderUrl, wasm: wasmUrl }
+    // 有 COOP/COEP 时 SharedArrayBuffer 可用，WASM 才能开多线程；否则只能单线程。
+    const cores = (navigator.hardwareConcurrency || 2)
+    threadCount = self.crossOriginIsolated ? Math.max(1, Math.min(8, cores - 1)) : 1
+    ort.env.wasm.numThreads = threadCount
+    ort.env.wasm.simd = true
+    ort.env.logLevel = 'error'
+    ortReady = true
+  })()
+  return ortInit
 }
 
 /* ---------------- 特征提取（kaldi fbank + LFR + CMVN） ---------------- */
@@ -368,7 +379,7 @@ async function loadModel(msg) {
     return
   }
   cancelled = false
-  ensureOrt()
+  await ensureOrt()
   modelBaseUrl = msg.modelBaseUrl || modelBaseUrl
   if (!modelBaseUrl.endsWith('/')) modelBaseUrl += '/'
 

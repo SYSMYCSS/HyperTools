@@ -4,8 +4,8 @@
  *  - 接收 44.1kHz 立体声 PCM，返回两条 WAV（ArrayBuffer，可直接转 Blob 下载）。
  */
 import * as ort from 'onnxruntime-web/webgpu'
-import asyncifyWasmUrl from '../ort/ort-wasm-simd-threaded.asyncify.wasm?url'
 import asyncifyLoaderUrl from '../ort/ort-wasm-simd-threaded.asyncify.mjs?url'
+import { ortWasmUrl } from '../lib/ortWasm.js'
 import { runSeparation, encodeWav } from '../lib/vocalCore'
 import { fetchModelBuffer } from '../lib/modelCache.js'
 
@@ -15,6 +15,7 @@ let backend = 'wasm'
 let gpuName = ''
 let stopFlag = false
 let ortReady = false
+let ortInit = null
 
 /**
  * 显式把 WebGPU 设备交给 ORT。
@@ -35,17 +36,19 @@ async function createGpuDevice() {
 }
 
 function ensureOrt() {
-  if (ortReady) return
-  ort.env.wasm.wasmPaths = {
-    mjs: asyncifyLoaderUrl,
-    wasm: asyncifyWasmUrl
-  }
-  // 只有站点发了 COOP/COEP 才能用多线程 wasm；否则 1 线程（真正加速走 WebGPU）
-  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1
-  ort.env.wasm.simd = true
-  ort.env.logLevel = 'error'
-  if (ort.env.webgpu) ort.env.webgpu.powerPreference = 'high-performance'
-  ortReady = true
+  if (ortInit) return ortInit
+  ortInit = (async () => {
+    // wasm 有 27MB，托管平台传不上去，统一走镜像下载后的 blob: URL
+    const wasmUrl = await ortWasmUrl('app')
+    ort.env.wasm.wasmPaths = { mjs: asyncifyLoaderUrl, wasm: wasmUrl }
+    // 只有站点发了 COOP/COEP 才能用多线程 wasm；否则 1 线程（真正加速走 WebGPU）
+    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1
+    ort.env.wasm.simd = true
+    ort.env.logLevel = 'error'
+    if (ort.env.webgpu) ort.env.webgpu.powerPreference = 'high-performance'
+    ortReady = true
+  })()
+  return ortInit
 }
 
 async function readModelBuffer(url) {
@@ -115,7 +118,7 @@ async function ensureModel(modelUrl) {
         try { await session.release?.() } catch {}
         session = null
       }
-      ensureOrt()
+      await ensureOrt()
       post({ type: 'model', state: 'loading', backend: '', gpuName: '' })
       const buffer = await readModelBuffer(modelUrl)
       const gpuEnabled = !!navigator.gpu
