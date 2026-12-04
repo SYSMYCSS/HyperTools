@@ -10,6 +10,9 @@
  */
 import { remoteAsrRoot, REMOTE_ASR, MODEL_CACHE_NAME } from './modelSources.js'
 import { isModelFileCached } from './modelCache.js'
+import { sameOriginWorkerUrl } from './workerUrl.js'
+import whisperWorkerUrl from '../workers/whisper.worker.js?worker&url'
+import sensevoiceWorkerUrl from '../workers/sensevoice.worker.js?worker&url'
 
 export const ASR_MODELS = [
   {
@@ -85,10 +88,11 @@ export class LocalAsr {
 
   ensureWorker() {
     if (this.worker) return this.worker
-    // 注意：new Worker(new URL(...)) 必须写在一起，Vite 才能识别并打包 Worker
-    this.worker = this.engine === 'whisper'
-      ? new Worker(new URL('../workers/whisper.worker.js', import.meta.url), { type: 'module' })
-      : new Worker(new URL('../workers/sensevoice.worker.js', import.meta.url), { type: 'module' })
+    // Worker 脚本必须同源，托管平台 CDN 化后要用同源地址构造，见 workerUrl.js
+    const url = sameOriginWorkerUrl(
+      this.engine === 'whisper' ? whisperWorkerUrl : sensevoiceWorkerUrl
+    )
+    this.worker = new Worker(url, { type: 'module' })
     this.worker.onmessage = (event) => this.handle(event.data || {})
     this.worker.onerror = (event) => {
       const error = new Error(event?.message || '本地识别线程启动失败')

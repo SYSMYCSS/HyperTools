@@ -3,6 +3,9 @@
  * 推理与 STFT/iSTFT 全部在 Worker 里，界面不会因为同步计算被卡住。
  */
 
+import { sameOriginWorkerUrl } from './workerUrl.js'
+import vocalSeparationWorkerUrl from '../workers/vocalSeparation.worker.js?worker&url'
+
 export const STEM_SAMPLE_RATE = 44100
 
 /** 把任意 AudioBuffer 转成 44.1kHz 立体声 Float32 */
@@ -31,7 +34,7 @@ export class StemSeparator {
     this.seq = 0
     this.pending = new Map()
     this.readyUrl = ''
-    this.worker = new Worker(new URL('../workers/vocalSeparation.worker.js', import.meta.url), {
+    this.worker = new Worker(sameOriginWorkerUrl(vocalSeparationWorkerUrl), {
       type: 'module'
     })
     this.worker.onmessage = (event) => this.handle(event.data || {})

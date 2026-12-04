@@ -8,6 +8,9 @@
  * 代理生成在 Worker 里跑，不阻塞界面；失败时继续用原片，不影响剪辑。
  */
 
+import { sameOriginWorkerUrl } from './workerUrl.js'
+import proxyWorkerUrl from '../workers/proxy.worker.js?worker&url'
+
 let seq = 0
 
 const PROXY_CACHE = 'hypertools-video-proxy-v1'
@@ -88,7 +91,7 @@ export function buildProxy(file, options) {
   return new Promise((resolve, reject) => {
     let worker
     try {
-      worker = new Worker(new URL('../workers/proxy.worker.js', import.meta.url), { type: 'module' })
+      worker = new Worker(sameOriginWorkerUrl(proxyWorkerUrl), { type: 'module' })
     } catch (error) {
       reject(error)
       return

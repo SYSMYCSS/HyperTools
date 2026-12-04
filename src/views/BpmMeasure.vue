@@ -324,6 +324,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import { detectBpm } from '../lib/bpmDetect'
+import { sameOriginWorkerUrl } from '../lib/workerUrl'
+import spectrogramWorkerUrl from '../workers/spectrogram.worker.js?worker&url'
 
 const MAX_SECONDS = 600
 const TAP_WINDOW = 8
@@ -1405,7 +1407,7 @@ function ensureSpectrogram() {
   specProgress.value = 0
   specError.value = ''
   const transfer = right ? [left.buffer, right.buffer] : [left.buffer]
-  specWorker = new Worker(new URL('../workers/spectrogram.worker.js', import.meta.url), {
+  specWorker = new Worker(sameOriginWorkerUrl(spectrogramWorkerUrl), {
     type: 'module'
   })
   specWorker.onmessage = (event) => {
