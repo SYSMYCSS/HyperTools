@@ -45,7 +45,8 @@ export function findAsrModel(id) {
 export const LOCAL_ASR_MODEL = ASR_MODELS[0]
 
 const MODEL_CACHE = {
-  whisper: 'hypertools-asr-cache'
+  // 换模型（whisper-small → distil-small.en）后必须换缓存名，否则旧缓存会被误判为已就绪
+  whisper: 'hypertools-asr-en-v2'
 }
 
 /** 当前引擎的模型是否已完整缓存在浏览器里 */

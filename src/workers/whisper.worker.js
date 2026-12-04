@@ -36,7 +36,7 @@ function post(type, payload = {}) {
 
 function configureEnv({ source, modelBaseUrl, ortBaseUrl, wasmUrl }) {
   env.useBrowserCache = true
-  env.cacheKey = 'hypertools-asr-cache'
+  env.cacheKey = 'hypertools-asr-en-v2'
   env.useFS = false
   env.allowLocalModels = source === 'local'
   env.allowRemoteModels = source !== 'local'
