@@ -4,20 +4,29 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/copy-ffmpeg-core.mjs && vite",
-    "build": "node scripts/copy-ffmpeg-core.mjs && vite build",
+    "dev": "node scripts/copy-ffmpeg-core.mjs && node scripts/copy-ort-assets.mjs && node scripts/copy-opencv-assets.mjs && vite",
+    "build": "node scripts/copy-ffmpeg-core.mjs && node scripts/copy-ort-assets.mjs && node scripts/copy-opencv-assets.mjs && vite build && node scripts/copy-ort-assets.mjs --dist",
     "preview": "vite preview",
     "deploy": "deno -Ar https://host.retiehe.com/cli deploy"
   },
   "dependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
+    "@huggingface/transformers": "^4.3.2",
+    "@techstark/opencv-js": "^4.12.0-release.1",
+    "jsqr": "^1.4.0",
+    "mediabunny": "^1.66.5",
+    "onnxruntime-web": "^1.23.2",
+    "parakeet.js": "^1.4.4",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^7.0.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
     "@ffmpeg/core": "^0.12.10",
     "@vitejs/plugin-vue": "^5.2.1",
+    "playwright": "^1.65.1",
     "vite": "^6.0.7"
   }
 }

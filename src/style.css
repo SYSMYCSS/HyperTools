@@ -106,9 +106,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  border: 0;
   color: var(--accent);
   border-radius: 12px;
   background: var(--accent-soft);
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.brand:hover {
+  background: var(--hover-bg);
+  transform: scale(1.04);
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
 }
 
 .brand svg {

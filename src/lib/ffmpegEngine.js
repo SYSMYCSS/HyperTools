@@ -1,18 +1,36 @@
 /**
  * ffmpeg.wasm 引擎：单实例 + 顺序执行。
- * 核心文件放在 public/ffmpeg（同源加载，不走 CDN）。
- * 用 toBlobURL 传入，避免 Vite 把核心 URL 当成 ES module 处理。
+ *
+ * 核心文件由 ffmpegCache 统一管理：
+ * - core.js 随站点发布；wasm 首次使用时从 npmmirror 的 @ffmpeg/core 直连下载（约 32MB）；
+ * - 下载完成后写入 Cache Storage，之后启动直接命中本地缓存，不再下载。
+ *
+ * 用 blob URL 交给引擎，避免 Vite 把核心 URL 当成 ES module 处理。
  */
 import { FFmpeg } from '@ffmpeg/ffmpeg'
-import { toBlobURL } from '@ffmpeg/util'
-
-const CORE_BASE = '/ffmpeg'
+import { reactive } from 'vue'
+import { loadCoreAssets } from './ffmpegCache'
 
 let engine = null
 let loading = null
+let coreUrls = []
 const listeners = new Set()
 
+/**
+ * 核心加载状态（响应式）：phase 取值
+ * idle / checking / downloading / decompressing / initializing / ready / error
+ * 界面直接读它就能画进度，晚挂载的组件也能拿到当前值。
+ */
+export const coreState = reactive({
+  phase: 'idle',
+  loaded: 0,
+  total: 0,
+  fromCache: false,
+  error: ''
+})
+
 function emit(channel, payload) {
+  if (channel === 'core') Object.assign(coreState, payload)
   for (const fn of listeners) fn(channel, payload)
 }
 
@@ -21,16 +39,65 @@ export function subscribeEngine(fn) {
   return () => listeners.delete(fn)
 }
 
-async function bootstrap() {
-  engine = new FFmpeg()
-  engine.on('progress', (p) => emit('progress', p))
-  engine.on('log', (l) => emit('log', l))
+export function getCoreState() {
+  return { ...coreState }
+}
 
-  const [coreURL, wasmURL] = await Promise.all([
-    toBlobURL(`${CORE_BASE}/ffmpeg-core.js`, 'text/javascript'),
-    toBlobURL(`${CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm')
-  ])
-  await engine.load({ coreURL, wasmURL })
+function releaseCoreUrls() {
+  for (const url of coreUrls) {
+    try {
+      URL.revokeObjectURL(url)
+    } catch {
+      /* noop */
+    }
+  }
+  coreUrls = []
+}
+
+async function bootstrap() {
+  emit('core', { phase: 'checking', loaded: 0, total: 0, fromCache: false, error: '' })
+
+  let assets
+  try {
+    assets = await loadCoreAssets((state) => emit('core', { ...state, error: '' }))
+  } catch (error) {
+    emit('core', { phase: 'error', error: error?.message || String(error) })
+    throw error
+  }
+
+  emit('core', {
+    phase: 'initializing',
+    loaded: assets.wasmBlob.size,
+    total: assets.wasmBlob.size,
+    fromCache: assets.fromCache,
+    error: ''
+  })
+
+  // 核心 js 需要浏览器加载，wasm 需要引擎 fetch；都转成同源 blob URL
+  const coreURL = URL.createObjectURL(assets.jsBlob)
+  const wasmURL = URL.createObjectURL(assets.wasmBlob)
+  coreUrls = [coreURL, wasmURL]
+
+  if (!engine) {
+    engine = new FFmpeg()
+    engine.on('progress', (p) => emit('progress', p))
+    engine.on('log', (l) => emit('log', l))
+  }
+
+  try {
+    await engine.load({ coreURL, wasmURL })
+  } catch (error) {
+    emit('core', { phase: 'error', error: error?.message || String(error) })
+    throw error
+  }
+
+  emit('core', {
+    phase: 'ready',
+    loaded: assets.wasmBlob.size,
+    total: assets.wasmBlob.size,
+    fromCache: assets.fromCache,
+    error: ''
+  })
   return engine
 }
 
@@ -39,7 +106,7 @@ export function ensureEngine() {
     loading = bootstrap().catch((err) => {
       // 加载失败时允许下次重试
       loading = null
-      engine = null
+      releaseCoreUrls()
       throw err
     })
   }
@@ -65,4 +132,6 @@ export function killEngine() {
   }
   engine = null
   loading = null
+  releaseCoreUrls()
+  emit('core', { phase: 'idle', loaded: 0, total: 0, fromCache: false, error: '' })
 }

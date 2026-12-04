@@ -1,5 +1,77 @@
-node_modules
-dist
-.DS_Store
-*.local
+# =========================================================
+# HyperTools .gitignore
+# 只允许「源码 + 构建脚本 + 配置」进仓库；
+# 依赖、构建产物、模型二进制、运行时资源一律本地生成/下载。
+# =========================================================
+
+# ---------- 依赖与构建产物（npm install / npm run build 重新生成）----------
+/node_modules/
+/dist/
+/.vite/
+/release/
+/out/
+*.tsbuildinfo
+
+# ---------- 环境变量与本地配置 ----------
 .env
+.env.*
+!.env.example
+*.local
+
+# ---------- 日志、临时文件、系统缓存 ----------
+*.log
+dev.log
+preview.log
+*.tmp
+*.tmpdir/
+*.bak
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# ---------- 本地模型与运行时二进制（首次使用时从远程下载，不随源码上传）----------
+.models-dev/
+src/ort/
+public/ffmpeg/
+public/opencv/
+public/ocr/
+public/ort-parakeet/
+public/ort-tx/
+public/models/
+
+# 兜底：任何位置出现的模型 / wasm / 训练数据都不提交
+*.onnx
+*.onnx.gz
+*.wasm
+*.wasm.gz
+*.traineddata
+*.traineddata.gz
+*.gguf
+*.safetensors
+
+# ---------- 打包与备份 ----------
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+
+# ---------- 编辑器与 IDE（按需保留团队配置时再放行）----------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.iml
+*.suo
+*.swp
+
+# =========================================================
+# 明确要进仓库的（用于防止上面规则误伤）：
+#   index.html  /  package.json  /  package-lock.json
+#   vite.config.js  /  rth-host.json  /  README.md  /  LICENSE
+#   scripts/*.mjs（构建时把依赖里的资源复制到 public）
+#   src/**（Vue 源码、lib、workers、styles、tools.js）
+#   public/favicon.svg
+#   .github/workflows/deploy.yml
+# =========================================================

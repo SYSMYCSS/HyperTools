@@ -14,7 +14,7 @@
       <div
         class="engine"
         :class="engineStatus"
-        :title="engineStatus === 'ready' ? '首次使用需加载约 32MB 核心，之后走浏览器缓存' : engineError"
+        :title="engineStatus === 'ready' ? '核心已缓存在本机，下次直接复用' : engineError"
       >
         <span class="dot" />
         {{ engineText }}
@@ -322,7 +322,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, reactive, watch } from 'vue'
 import { fetchFile } from '@ffmpeg/util'
 import ToolIcon from '../components/ToolIcon.vue'
-import { ensureEngine, getEngine, killEngine, subscribeEngine } from '../lib/ffmpegEngine'
+import { ensureEngine, getEngine, killEngine, subscribeEngine, coreState } from '../lib/ffmpegEngine'
 import { formatBytes, formatDuration, formatResolution, readMediaMeta } from '../lib/pretty'
 import {
   AUDIO_BITRATES,
@@ -413,8 +413,14 @@ const canStart = computed(() => waitingCount.value > 0 && !running.value && !tim
 const currentName = computed(() => jobs.value.find((j) => j.id === currentId.value)?.name || '')
 
 const engineText = computed(() => {
-  if (engineStatus.value === 'ready') return 'FFmpeg 已就绪'
+  if (engineStatus.value === 'ready') return coreState.fromCache ? 'FFmpeg 已就绪 · 本地缓存' : 'FFmpeg 已就绪'
   if (engineStatus.value === 'error') return 'FFmpeg 加载失败'
+  if (coreState.phase === 'downloading') {
+    const percent = coreState.total ? Math.round((coreState.loaded / coreState.total) * 100) : 0
+    return `核心下载中 ${percent}%`
+  }
+  if (coreState.phase === 'decompressing') return '正在写入核心…'
+  if (coreState.phase === 'initializing') return '正在启动引擎…'
   return 'FFmpeg 加载中…'
 })
 

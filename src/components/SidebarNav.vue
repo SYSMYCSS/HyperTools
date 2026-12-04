@@ -1,6 +1,6 @@
 <template>
   <aside class="sidebar">
-    <div class="brand" aria-hidden="true">
+    <button class="brand" type="button" title="回到主界面" aria-label="回到主界面" @click="$emit('home')">
       <svg viewBox="0 0 24 24" fill="none">
         <path
           d="M12 2.6l7.4 4.3v10.2L12 21.4 4.6 17.1V6.9z"
@@ -10,7 +10,7 @@
         />
         <path d="M8.6 9.4v5.4M12 7.6v8.8M15.4 10.2v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
       </svg>
-    </div>
+    </button>
 
     <div class="side-divider" aria-hidden="true"></div>
 
@@ -33,11 +33,11 @@
 </template>
 
 <script setup>
-import { tools } from '../tools'
 import ToolIcon from './ToolIcon.vue'
 
 defineProps({
-  activeId: { type: String, default: '' }
+  activeId: { type: String, default: '' },
+  tools: { type: Array, default: () => [] }
 })
-defineEmits(['select'])
+defineEmits(['select', 'home'])
 </script>
