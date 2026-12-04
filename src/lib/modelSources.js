@@ -30,10 +30,12 @@ export function hfFallbackUrl(url) {
 export const MODEL_CACHE_NAME = 'hypertools-models-v1'
 
 export const REMOTE_ASR = {
+  /** 英文引擎：Distil-Whisper-small.en（纯英文蒸馏版，q8 约 172MB，比 whisper-small 更小更快更准） */
   whisper: {
     host: `${MODELSCOPE_ORIGIN}/`,
     pathTemplate: MODELSCOPE_PATH_TEMPLATE,
-    modelId: 'onnx-community/whisper-small'
+    modelId: 'onnx-community/distil-small.en',
+    bytes: 172068091
   },
   sensevoice: {
     root: `${MODELSCOPE_ORIGIN}/gomodels/sherpa/resolve/${MODELSCOPE_REVISION}/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/`,

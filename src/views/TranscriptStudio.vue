@@ -9,7 +9,7 @@
           <h2>音频文字读取</h2>
           <span class="chip">本地识别 · 本机转写</span>
         </div>
-        <p class="desc">中文 / 粤语 / 日韩用 SenseVoice，英文用 Whisper：首次使用先加载对应模型（{{ currentModel.sizeMB }} MB），之后转写、分句全部在这台电脑上完成，不再调用云端接口。</p>
+        <p class="desc">中文 / 粤语 / 日韩用 SenseVoice，英文用 Distil-Whisper：首次使用先加载对应模型（{{ currentModel.sizeMB }} MB），之后转写、分句全部在这台电脑上完成，不再调用云端接口。</p>
       </div>
       <div class="tx-engine">
         <span class="tx-engine-dot" />
@@ -96,7 +96,7 @@
                 <select v-model="config.language" class="cv-select" :disabled="modelState === 'downloading'" @change="onLanguageChange">
                   <option value="auto">自动判断（SenseVoice）</option>
                   <option value="zh">中文（SenseVoice）</option>
-                  <option value="en">英文（Whisper · 更准）</option>
+                  <option value="en">英文（Distil-Whisper · 更准）</option>
                   <option value="en-fast">英文（SenseVoice · 快）</option>
                   <option value="ja">日文（SenseVoice）</option>
                   <option value="ko">韩文（SenseVoice）</option>
@@ -121,7 +121,7 @@
             <p v-if="modelError" class="tx-model-error">{{ modelError }}</p>
             <p v-else-if="modelWarning" class="tx-model-warning">{{ modelWarning }}</p>
             <p v-if="currentModel.engine === 'whisper'" class="tx-model-note">
-              Whisper 适合英文精校；如果觉得慢，可切到“英文（SenseVoice · 快）”，速度大约是它的 5 倍。
+              Distil-Whisper-small.en 是纯英文模型，英文精校优先；如果觉得慢，可切到“英文（SenseVoice · 快）”，速度大约是它的 5 倍。
             </p>
             <p v-if="modelState === 'ready' && currentModel.engine === 'sensevoice' && modelThreads <= 1" class="tx-model-note">
               当前 WASM 只有 1 个线程（浏览器没有开启跨域隔离）。请用 <code>npm run preview</code> 生成的构建预览地址，才能启用多线程。
@@ -280,13 +280,13 @@
           </div>
         </Transition>
 
-        <!-- Whisper 性能提示：它比 SenseVoice 慢很多，避免用户以为是程序坏了 -->
+        <!-- Whisper 性能提示：即使蒸馏版也比 SenseVoice 慢，避免用户以为是程序坏了 -->
         <div v-if="showWhisperNotice" class="tx-mask tx-whisper-notice" role="dialog" aria-modal="true" aria-label="Whisper 性能提示">
           <div class="tx-mask-card tx-notice-card">
             <span class="tx-notice-tag">性能提示</span>
             <div class="tx-mask-title tx-notice-title">Whisper 需要更多时间和算力</div>
             <p class="tx-notice-text">
-              Whisper-small 是逐 token 自回归解码，不是一次前向就能出结果。没有独显、核显较弱或内存紧张时，首段就可能超过 1 分钟；长音频按 28 秒分段串行识别，越到后面越慢，CPU / GPU 占用高是正常现象。
+              Distil-Whisper-small.en 仍然是逐 token 自回归解码，不是一次前向就能出结果（比原版 whisper-small 快约 1.6 倍）。没有独显、核显较弱或内存紧张时，首段就可能超过 1 分钟；长音频按 28 秒分段串行识别，CPU / GPU 占用高是正常现象。
             </p>
             <p class="tx-notice-text">
               如果只是要英文转写，建议用 <strong>英文（SenseVoice · 快）</strong>：支持中英日韩，速度约为 Whisper 的 5 倍，也自带标点。

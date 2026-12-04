@@ -2,7 +2,7 @@
  * 本地语音识别引擎路由。
  *
  * 按语言选模型：
- *  - 英文 → Whisper-small（英文更准，慢一些）；
+ *  - 英文 → Distil-Whisper-small.en（纯英文蒸馏版，英文更准、比 whisper-small 更快更小）；
  *  - 中文 / 粤语 / 日文 / 韩文 / 自动 → SenseVoice（中文强，速度快，自带标点）。
  *
  * 两个引擎的 Worker 消息协议一致，这里用一个通用封装；切换引擎时会结束旧 Worker 释放内存。
@@ -26,10 +26,10 @@ export const ASR_MODELS = [
   {
     id: 'whisper-small',
     engine: 'whisper',
-    label: 'Whisper-small',
+    label: 'Distil-Whisper',
     quant: 'q8',
-    sizeMB: 242,
-    hint: '英文更准，速度慢一些'
+    sizeMB: 172,
+    hint: '纯英文，比 Whisper-small 更快更准'
   }
 ]
 

@@ -1,8 +1,10 @@
 /**
- * 浏览器内 Whisper-small（q8）语音识别 Worker。
+ * 浏览器内 Distil-Whisper-small.en（q8）英文语音识别 Worker。
  *
  * - 模型优先加载 public/models/asr/whisper-small 下的本地文件；
- * - 本地不可用时，页面会再发一次 source='remote'，从 ModelScope（魔搭）拉取；
+ * - 本地不可用时，页面会再发一次 source='remote'，从 ModelScope（魔搭）拉取
+ *   onnx-community/distil-small.en；
+ * - 纯英文蒸馏模型：不传 language / task=translate，避免它的分词表里没有语言标记时报错；
  * - Transformers.js 4.x 自带独立的 ONNX Runtime 版本，wasm 路径由页面传进来；
  * - 长音频按 28 秒切片、2 秒重叠，逐片转写并回报进度，最后做一次重叠去重。
  */
@@ -17,7 +19,9 @@ const REMOTE_PATH_TEMPLATE = REMOTE_ASR.whisper.pathTemplate
 const SAMPLE_RATE = 16000
 const CHUNK_SECONDS = 28
 const OVERLAP_SECONDS = 2
-const MODEL_TOTAL_BYTES = 252 * 1024 * 1024
+/** 英文蒸馏模型只用英文，不指定 language */
+const ENGLISH_ONLY = true
+const MODEL_TOTAL_BYTES = REMOTE_ASR.whisper.bytes || 172 * 1024 * 1024
 
 let transcriber = null
 let loadedKey = ''
@@ -128,7 +132,7 @@ async function loadModel(msg) {
       progress_callback,
       local_files_only: source === 'local'
     }
-    post('load-stage', { text: `正在加载 ${source === 'local' ? '本站' : 'ModelScope（魔搭）'} Whisper-small` })
+    post('load-stage', { text: `正在加载 ${source === 'local' ? '本站' : 'ModelScope（魔搭）'} Distil-Whisper-small.en` })
 
     const loadWith = async (device) => {
       return await pipeline('automatic-speech-recognition', modelId, { ...options, device })
@@ -240,10 +244,13 @@ async function transcribe(msg) {
   const total = Math.max(1, Math.ceil((samples.length - chunkSize) / step) + 1)
   const segments = []
   const options = {
-    task: 'transcribe',
     return_timestamps: true
   }
-  if (msg.language && msg.language !== 'auto') options.language = msg.language
+  // 纯英文蒸馏模型不能传 task / language，transformers.js 会直接抛错
+  if (!ENGLISH_ONLY) {
+    options.task = 'transcribe'
+    if (msg.language && msg.language !== 'auto') options.language = msg.language
+  }
 
   for (let index = 0; index < total; index += 1) {
     if (cancelled) {

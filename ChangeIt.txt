@@ -4,3 +4,8 @@
 使用魔塔进行AI的模型下载，直接存储在用户的Cache上，只在使用网站时调用，下一次使用将无需下载相关模型。
 已确定因为网页托管的原因导致的过大文件上传不力，最终导致的模型丢失或者是模型识别失败，已统一转为线上直接下载
 (包括ffmpeg.wasm也改成一并下载式，如日后不再使用网站或单纯想要腾出空间，可于本网站设置中确定清除模型文件。)
+2026-12-04:
+英文识别模型由 onnx-community/whisper-small 换成 onnx-community/distil-small.en（Distil-Whisper 纯英文蒸馏版，q8 约 172MB）。
+改动点：英文引擎不再传 task/language（英文-only 模型传了会直接报错）；模型仍然从魔搭直连下载并写入 Cache Storage，本地切片/去重逻辑不变。
+实测：浏览器 WebGPU 下加载+转写通过（Segment 带时间戳）。
+
