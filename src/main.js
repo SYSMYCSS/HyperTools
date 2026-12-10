@@ -16,6 +16,7 @@ import WatermarkRemove from './views/WatermarkRemove.vue'
 import ApngCompose from './views/ApngCompose.vue'
 import CodecTool from './views/CodecTool.vue'
 import TextEncoding from './views/TextEncoding.vue'
+import SettingsView from './views/SettingsView.vue'
 import { tools, findToolByPath, homePath } from './tools'
 import './style.css'
 import './styles/converter.css'
@@ -41,6 +42,7 @@ const router = createRouter({
   routes: [
     { path: homePath, component: HomeView },
     { path: '/category/:id', component: CategoryView },
+    { path: '/settings', component: SettingsView },
     { path: '/', redirect: homePath },
     ...tools.map((tool) =>
       toolViews[tool.path]
