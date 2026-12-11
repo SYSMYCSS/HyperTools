@@ -1,0 +1,70 @@
+
+> hypertools@0.1.0 deploy
+> deno -Ar https://host.retiehe.com/cli deploy
+
+Download https://host.retiehe.com/cli
+Download https://dl.retiehe.com/host-cli/bundle.mjs
+Retinbox Web Hosting CLI 6.2.2
+Installing dependencies...
+
+added 3 packages in 14s
+
+21 packages are looking for funding
+  run `npm fund` for details
+Building site...
+
+> hypertools@0.1.0 build
+> node scripts/copy-ffmpeg-core.mjs && node scripts/copy-ort-assets.mjs && node scripts/copy-opencv-assets.mjs && vite build && node scripts/copy-ort-assets.mjs --dist
+
+[36mvite v6.4.6 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 253 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                                            [39m[1m[2m     0.47 kB[22m[1m[22m[2m │ gzip:     0.30 kB[22m
+[2mdist/[22m[32massets/spectrogram.worker-3rSxN3Da.js                 [39m[1m[2m     2.38 kB[22m[1m[22m
+[2mdist/[22m[32massets/worker-DYSz7Krg.js                             [39m[1m[2m     2.51 kB[22m[1m[22m
+[2mdist/[22m[32massets/ort-wasm-simd-threaded.asyncify-D215ur7c.mjs   [39m[1m[2m    48.53 kB[22m[1m[22m
+[2mdist/[22m[32massets/vocalSeparation.worker-jTQa2Q4k.js             [39m[1m[2m   126.26 kB[22m[1m[22m
+[2mdist/[22m[32massets/sensevoice.worker-BgsMIORG.js                  [39m[1m[2m   127.18 kB[22m[1m[22m
+[2mdist/[22m[32massets/whisper.worker-Dgv2hd70.js                     [39m[1m[2m   570.39 kB[22m[1m[22m
+[2mdist/[22m[32massets/proxy.worker-BsLladu0.js                       [39m[1m[2m   674.87 kB[22m[1m[22m
+[2mdist/[22m[32massets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm  [39m[1m[2m26,861.78 kB[22m[1m[22m[2m │ gzip: 6,690.35 kB[22m
+[2mdist/[22m[32massets/ort-wasm-simd-threaded.asyncify-DGj6wBfM.wasm  [39m[1m[2m27,084.11 kB[22m[1m[22m[2m │ gzip: 6,405.06 kB[22m
+[2mdist/[22m[35massets/index-oIUFH_iL.css                             [39m[1m[2m   123.23 kB[22m[1m[22m[2m │ gzip:    19.11 kB[22m
+[2mdist/[22m[36massets/index-DIcLwjsL.js                              [39m[1m[33m   672.98 kB[39m[22m[2m │ gzip:   263.62 kB[22m
+[2mdist/[22m[36massets/src-C-8117GW.js                                [39m[1m[33m   813.27 kB[39m[22m[2m │ gzip:   209.57 kB[22m
+[32m✓ built in 10.74s[39m
+[ort] D:\Code\HyperTools\dist\assets\ort-wasm-simd-threaded.asyncify.mjs
+Verifying API key...
+API key verified.
+Getting current site content...
+Site content retrieved.
+Reading local directory...
+Skipped: assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm - too large
+Skipped: assets/ort-wasm-simd-threaded.asyncify-DGj6wBfM.wasm - too large
+Skipped: favicon.svg - not changed
+Skipped: opencv/opencv.js - too large
+Uploading: assets/index-DIcLwjsL.js
+Uploading: assets/index-oIUFH_iL.css
+Skipped: assets/ort-wasm-simd-threaded.asyncify-D215ur7c.mjs - not changed
+Skipped: assets/ort-wasm-simd-threaded.asyncify.mjs - not changed
+Skipped: assets/proxy.worker-BsLladu0.js - not changed
+Skipped: assets/sensevoice.worker-BgsMIORG.js - not changed
+Skipped: assets/spectrogram.worker-3rSxN3Da.js - not changed
+Skipped: assets/src-C-8117GW.js - not changed
+Skipped: assets/vocalSeparation.worker-jTQa2Q4k.js - not changed
+Skipped: assets/whisper.worker-Dgv2hd70.js - not changed
+Skipped: assets/worker-DYSz7Krg.js - not changed
+Skipped: ffmpeg/ffmpeg-core.js - not changed
+Uploading: index.html
+Uploading: ort-parakeet/ort-wasm-simd-threaded.asyncify.mjs
+Uploading: ort-parakeet/ort-wasm-simd-threaded.jsep.mjs
+Skipped: ort-tx/ort-wasm-simd-threaded.asyncify.mjs - not changed
+Uploading site content...
+All files uploaded.
+Cleaning remote files...
+Deleting: assets/index-DI5nOq7R.css
+Deleting: assets/index-BtfMz9xh.js
+Remote files cleaned.
+Done.

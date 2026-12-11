@@ -14,7 +14,7 @@
         <p class="desc">{{ category?.desc || '没有找到这个工具大类。' }}</p>
       </div>
       <button class="cat-back" type="button" @click="goHome">
-        <span aria-hidden="true">←</span> 全部大类
+        <span aria-hidden="true">←</span> 全部工具
       </button>
     </header>
 

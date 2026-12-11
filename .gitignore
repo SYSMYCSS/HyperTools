@@ -75,3 +75,8 @@ public/models/
 #   public/favicon.svg
 #   .github/workflows/deploy.yml
 # =========================================================
+
+# ---------- 本地调试截图 ----------
+/shots/
+/build.log
+
