@@ -152,6 +152,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { createWorker } from 'tesseract.js'
 import ToolIcon from '../components/ToolIcon.vue'
 import { REMOTE_OCR } from '../lib/modelSources.js'
+import { describeFile, isImageFile } from '../lib/mediaKind.js'
 
 const fileInput = ref(null)
 const file = ref(null)
@@ -211,8 +212,8 @@ function onDrop(event) {
 
 function setFile(next) {
   if (busy.value) return
-  if (!next.type.startsWith('image/') && !/\.(png|jpe?g|webp|bmp|gif)$/i.test(next.name)) {
-    error.value = '请选择 PNG、JPG、WebP 或 BMP 图片。'
+  if (!isImageFile(next)) {
+    error.value = `请选择 PNG、JPG、WebP 或 BMP 图片。收到的文件：${describeFile(next)}`
     return
   }
   if (next.size > 20 * 1024 * 1024) {

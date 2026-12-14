@@ -144,6 +144,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import { StemSeparator, toStemInput } from '../lib/vocalSeparation'
+import { isAudioFile } from '../lib/mediaKind.js'
 import { REMOTE_UVR } from '../lib/modelSources.js'
 
 const MODEL_LABEL = REMOTE_UVR.label
@@ -217,7 +218,7 @@ function showNotice(text) {
 }
 
 function isAudio(file) {
-  return file.type.startsWith('audio/') || /\.(mp3|m4a|wav|flac|ogg|oga|opus|aac|aiff|aif|wma)$/i.test(file.name)
+  return isAudioFile(file)
 }
 
 function addFiles(list) {

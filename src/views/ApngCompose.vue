@@ -173,6 +173,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { isImageFile } from '../lib/mediaKind.js'
 import ToolIcon from '../components/ToolIcon.vue'
 import { buildApng } from '../lib/apng'
 import { formatByteSize } from '../lib/byteUtils'
@@ -234,7 +235,9 @@ function onDrop(event) {
 
 async function addFiles(fileList) {
   if (processing.value) return
-  const images = fileList.filter((file) => file.type.startsWith('image/') && !file.type.includes('gif'))
+  const images = Array.from(fileList || []).filter(
+    (file) => isImageFile(file) && !/gif/i.test(`${file.type}${file.name}`)
+  )
   if (!images.length) {
     error.value = '请选择 PNG、JPG、WebP 或 BMP 图片。'
     return

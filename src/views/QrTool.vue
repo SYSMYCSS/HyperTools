@@ -216,6 +216,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { describeFile, isImageFile } from '../lib/mediaKind.js'
 import QRCode from 'qrcode'
 import jsQR from 'jsqr'
 import ToolIcon from '../components/ToolIcon.vue'
@@ -361,8 +362,8 @@ function onLogoPick(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
   if (!file) return
-  if (!file.type.startsWith('image/')) {
-    createError.value = 'Logo 需要是图片文件。'
+  if (!isImageFile(file)) {
+    createError.value = `Logo 需要是图片文件。收到的文件：${describeFile(file)}`
     return
   }
   if (file.size > 4 * 1024 * 1024) {
@@ -459,8 +460,8 @@ function onParseDrop(event) {
 async function parseFile(file) {
   parseError.value = ''
   parseResult.value = ''
-  if (!file.type.startsWith('image/') && !/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name)) {
-    parseError.value = '请选择图片文件。'
+  if (!isImageFile(file)) {
+    parseError.value = `请选择图片文件。收到的文件：${describeFile(file)}`
     return
   }
   if (file.size > 30 * 1024 * 1024) {

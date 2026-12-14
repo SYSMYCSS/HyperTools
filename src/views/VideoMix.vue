@@ -313,6 +313,7 @@ import { computed, onBeforeUnmount, onMounted, ref, reactive } from 'vue'
 import { fetchFile } from '@ffmpeg/util'
 import ToolIcon from '../components/ToolIcon.vue'
 import { ensureEngine, getEngine, killEngine, subscribeEngine, coreState } from '../lib/ffmpegEngine'
+import { isAudioFile, isVideoFile } from '../lib/mediaKind.js'
 import { formatBytes, readMediaMeta } from '../lib/pretty'
 import { createVideoPlayer } from '../lib/videoPlayer'
 import { getProxy, proxySize, shouldBuildProxy } from '../lib/proxyBuilder'
@@ -490,10 +491,6 @@ function audioElOf(clip) {
   return audioEls.get(clip.id) || null
 }
 
-function isVideoFile(file) {
-  return file.type ? file.type.startsWith('video/') : /\.(mp4|mkv|mov|webm|avi|flv|ts|m4v|wmv|mpg|mpeg|3gp)$/i.test(file.name)
-}
-
 async function importVideoFiles(files) {
   const list = Array.from(files || []).filter(isVideoFile)
   if (!list.length) return
@@ -563,9 +560,7 @@ async function importVideoFiles(files) {
 }
 
 async function importAudioFiles(files) {
-  const list = Array.from(files || []).filter(
-    (file) => file.type.startsWith('audio/') || /\.(mp3|m4a|wav|flac|ogg|opus|wma|aac|aiff)$/i.test(file.name)
-  )
+  const list = Array.from(files || []).filter(isAudioFile)
   for (const file of list) {
     const meta = await readMediaMeta(file, 'audio')
     const url = URL.createObjectURL(file)

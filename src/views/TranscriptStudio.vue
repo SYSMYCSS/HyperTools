@@ -307,6 +307,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import ToolIcon from '../components/ToolIcon.vue'
 import { engineIdForLanguage, findAsrModel, isModelCached, LocalAsr } from '../lib/localAsr.js'
 import { detectSpeechSpans } from '../lib/diarizeCore.js'
+import { describeFile, isAudioFile } from '../lib/mediaKind.js'
 import { buildJson, buildRoles, buildSrt, buildTxt, formatClock, splitSentences } from '../lib/transcriptCore.js'
 
 const MAX_BYTES = 300 * 1024 * 1024
@@ -745,8 +746,8 @@ function onDrop(event) {
 }
 
 async function handleFile(file) {
-  if (!file.type.startsWith('audio/') && !/\.(mp3|m4a|wav|flac|ogg|opus|aac|aiff)$/i.test(file.name)) {
-    error.value = '请选择音频文件；视频文件请先转到音频。'
+  if (!isAudioFile(file)) {
+    error.value = `请选择音频文件；视频文件请先转到音频。收到的文件：${describeFile(file)}`
     return
   }
   if (file.size > MAX_BYTES) {

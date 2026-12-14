@@ -324,6 +324,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import { detectBpm } from '../lib/bpmDetect'
+import { isAudioFile } from '../lib/mediaKind.js'
 import { sameOriginWorkerUrl } from '../lib/workerUrl'
 import spectrogramWorkerUrl from '../workers/spectrogram.worker.js?worker&url'
 
@@ -543,7 +544,7 @@ function formatTime(sec) {
 }
 
 function isAudio(file) {
-  return file.type.startsWith('audio/') || /\.(mp3|m4a|wav|flac|ogg|oga|opus|aac|aiff|aif|wma)$/i.test(file.name)
+  return isAudioFile(file)
 }
 
 /* ---------- 基础节拍计算 ---------- */

@@ -323,6 +323,7 @@ import { computed, onBeforeUnmount, onMounted, ref, reactive, watch } from 'vue'
 import { fetchFile } from '@ffmpeg/util'
 import ToolIcon from '../components/ToolIcon.vue'
 import { ensureEngine, getEngine, killEngine, subscribeEngine, coreState } from '../lib/ffmpegEngine'
+import { isAudioFile, isVideoFile } from '../lib/mediaKind.js'
 import { formatBytes, formatDuration, formatResolution, readMediaMeta } from '../lib/pretty'
 import {
   AUDIO_BITRATES,
@@ -488,7 +489,7 @@ async function addFiles(fileList) {
       duplicate += 1
       continue
     }
-    if (file.type && !file.type.startsWith('video/') && !file.type.startsWith('audio/')) {
+    if (!isVideoFile(file) && !isAudioFile(file)) {
       unsupported += 1
       continue
     }

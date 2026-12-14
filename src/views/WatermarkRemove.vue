@@ -150,6 +150,7 @@
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import { ensureModelBlobUrl } from '../lib/modelCache.js'
+import { describeFile, isImageFile } from '../lib/mediaKind.js'
 
 const fileInput = ref(null)
 const viewCanvas = ref(null)
@@ -196,8 +197,8 @@ function onDrop(event) {
 
 async function setFile(file) {
   if (processing.value) return
-  if (!file.type.startsWith('image/') && !/\.(png|jpe?g|webp|bmp)$/i.test(file.name)) {
-    error.value = '请选择 PNG、JPG、WebP 或 BMP 图片。'
+  if (!isImageFile(file)) {
+    error.value = `请选择 PNG、JPG、WebP 或 BMP 图片。收到的文件：${describeFile(file)}`
     return
   }
   if (file.size > 30 * 1024 * 1024) {
