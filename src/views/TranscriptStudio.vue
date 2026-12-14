@@ -36,7 +36,7 @@
               ref="fileInput"
               class="cv-file-input"
               type="file"
-              accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.aac,.aiff"
+              accept="audio/*"
               @change="onPick"
             />
             <span class="cv-drop-icon">

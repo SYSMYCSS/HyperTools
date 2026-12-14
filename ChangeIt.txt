@@ -14,3 +14,10 @@
 侧栏改为按分类常驻列出全部工具并加设置齿轮, App.vue 传 categories / settings-active。
 新增 /settings 设置页(缓存明细按用途分组、可单项清空、全部清空需 4 秒内二次确认), 首页右上角与侧栏底部都可进入。
 
+
+2026-12-10(修复):
+FFmpeg 加载失败：@ffmpeg/ffmpeg 内部用 new URL('./worker.js', import.meta.url) 推导 worker 地址，
+托管平台把入口脚本改写到 cdn.rthe.cn 后，该地址变成跨源，Worker 构造被浏览器直接拒绝
+（Failed to construct 'Worker': Script ... cannot be accessed from origin）。
+修复：ffmpegEngine.js 显式传 classWorkerURL，用 sameOriginWorkerUrl() 把 worker 产物拼回站点自身域；
+同源 worker（/assets/worker-DYSz7Krg.js）站点已可访问，无需额外上传。

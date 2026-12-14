@@ -516,3 +516,148 @@ a:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- 文件输入统一处理 ----------
+   各工具页原本用 display:none 隐藏 input[type=file]，安卓浏览器在
+   input.click() / label 激活时容易出现「选完文件不派发 change」的问题。
+   改成视觉隐藏但仍在渲染树里（1px + 透明 + 裁剪），行为与可见输入一致。 */
+input[type="file"],
+input[type="file"].hidden-input,
+input[type="file"].cv-file-input,
+input[type="file"].text-file-input {
+  display: block !important;
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  z-index: -1;
+}
+
+/* ---------- 手机端布局（≤760px） ---------- */
+
+@media (max-width: 760px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .main {
+    order: 1;
+    min-height: 0;
+  }
+
+  /* 侧栏变成底部横向导航条 */
+  .app-shell aside.sidebar {
+    order: 2;
+    flex: none;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    height: auto;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  aside.sidebar .brand,
+  aside.sidebar .side-divider {
+    display: none !important;
+  }
+
+  aside.sidebar .nav {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  aside.sidebar .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  aside.sidebar .nav-gap {
+    flex: none;
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+  }
+
+  aside.sidebar .nav-item {
+    flex: none;
+    width: 42px;
+    height: 42px;
+  }
+
+  aside.sidebar .nav-item.active::after {
+    left: 50%;
+    top: auto;
+    bottom: 2px;
+    width: 16px;
+    height: 2px;
+    margin: 0 0 0 -8px;
+    border-radius: 2px;
+  }
+
+  aside.sidebar .side-foot {
+    display: flex;
+    align-items: center;
+    flex: none;
+    padding: 0 0 0 4px;
+  }
+
+  /* 页头改成上下排，标题不再被右侧状态挤成竖排 */
+  .page-head {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 16px 16px 14px;
+  }
+
+  .head-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .head-text {
+    flex: 1 1 calc(100% - 46px);
+    min-width: 0;
+  }
+
+  .title-row h2 {
+    font-size: 17px;
+  }
+
+  .desc {
+    font-size: 12.5px;
+  }
+
+  .page-body {
+    padding: 16px 16px 28px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 底部操作栏不遮挡投放区 */
+  .page-body {
+    padding-bottom: 96px;
+  }
+}

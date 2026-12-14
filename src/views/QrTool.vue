@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <section class="page">
     <header class="page-head">
       <div class="head-icon">
@@ -160,7 +160,7 @@
                 ref="parseInput"
                 class="cv-file-input"
                 type="file"
-                accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp"
+                accept="image/*"
                 @change="onParsePick"
               />
               <span class="qr-drop-icon">

@@ -49,7 +49,6 @@
               ref="fileInput"
               class="text-file-input"
               type="file"
-              accept=".txt,.text,.csv,.tsv,.md,.markdown,.json,.jsonl,.xml,.html,.htm,.css,.js,.mjs,.ts,.vue,.yaml,.yml,.ini,.cfg,.conf,.log,.srt,.vtt,.tex,text/*"
               @change="onFilePick"
             />
 

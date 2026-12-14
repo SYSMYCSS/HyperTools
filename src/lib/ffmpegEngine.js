@@ -10,6 +10,12 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { reactive } from 'vue'
 import { loadCoreAssets } from './ffmpegCache'
+// @ffmpeg/ffmpeg 内部用 new URL('./worker.js', import.meta.url) 定位 worker，
+// 托管平台把入口脚本改写到一个 CDN 域后，这个地址也会指向 CDN。
+// Worker 脚本必须同源，跨源会同步抛 "Failed to construct 'Worker'"，
+// 于是表现为「FFmpeg 加载失败」。这里单独把 worker 产物取出来，交给 sameOriginWorkerUrl 修正。
+import ffmpegWorkerUrl from '@ffmpeg/ffmpeg/worker?worker&url'
+import { sameOriginWorkerUrl } from './workerUrl'
 
 let engine = null
 let loading = null
@@ -85,7 +91,13 @@ async function bootstrap() {
   }
 
   try {
-    await engine.load({ coreURL, wasmURL })
+    // 生产环境显式指定 worker：托管平台 CDN 化后，库内部算出的 worker 地址是跨源的。
+    // sameOriginWorkerUrl 会把 /assets/xxx 重新拼回站点自身域，dev 下同源则原样返回。
+    const loadOptions = { coreURL, wasmURL }
+    if (import.meta.env.PROD) {
+      loadOptions.classWorkerURL = sameOriginWorkerUrl(ffmpegWorkerUrl)
+    }
+    await engine.load(loadOptions)
   } catch (error) {
     emit('core', { phase: 'error', error: error?.message || String(error) })
     throw error

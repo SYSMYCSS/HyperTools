@@ -30,7 +30,7 @@
               ref="fileInput"
               class="cv-file-input"
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/bmp"
+              accept="image/*"
               multiple
               @change="onPick"
             />

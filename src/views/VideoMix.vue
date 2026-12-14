@@ -292,8 +292,8 @@
       </div>
     </div>
 
-    <input ref="videoInput" class="hidden-input" type="file" accept="video/*,.mkv,.mov,.webm,.avi,.flv,.ts,.m4v,.wmv,.mpg" multiple @change="onPickVideo" />
-    <input ref="audioInput" class="hidden-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.wma,.aac,.aiff" multiple @change="onPickAudio" />
+    <input ref="videoInput" class="hidden-input" type="file" accept="video/*" multiple @change="onPickVideo" />
+    <input ref="audioInput" class="hidden-input" type="file" accept="audio/*" multiple @change="onPickAudio" />
 
     <!-- 音频走原生元素；画面完全由 videoPlayer 引擎驱动，不再需要隐藏的 <video> -->
     <div class="media-cache">
@@ -592,11 +592,17 @@ async function importAudioFiles(files) {
 }
 
 function pickVideo() {
-  videoInput.value?.click()
+  const input = videoInput.value
+  if (!input) return
+  input.value = ''
+  input.click()
 }
 
 function pickAudio() {
-  audioInput.value?.click()
+  const input = audioInput.value
+  if (!input) return
+  input.value = ''
+  input.click()
 }
 
 function onPickVideo(event) {

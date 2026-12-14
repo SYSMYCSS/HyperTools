@@ -248,7 +248,7 @@
             class="cv-file-input"
             type="file"
             multiple
-            accept="video/*,.mkv,.flv,.avi,.mov,.webm,.mp4,.m4v,.ts,.wmv,.mpg,.mpeg,.3gp"
+            accept="video/*"
             @change="onPick"
           />
         </section>

@@ -171,7 +171,7 @@
           </svg>
           <p class="dz-title">拖入音频或视频文件，或点击选择</p>
           <p class="dz-sub">支持 MP3 / WAV / FLAC / M4A / AAC / OGG / OPUS / WMA / AIFF 等，视频会自动提取音轨</p>
-          <input ref="inputRef" class="hidden-input" type="file" multiple accept="audio/*,video/*,.flac,.m4a,.aac,.ogg,.oga,.opus,.wma,.aiff,.aif,.amr,.ac3,.mka,.wv" @change="onPick" />
+          <input ref="inputRef" class="hidden-input" type="file" multiple accept="audio/*,video/*" @click.stop @change="onPick" />
         </section>
 
         <Transition name="fade">
@@ -436,7 +436,11 @@ async function addFiles(fileList) {
 }
 
 function pickFiles() {
-  inputRef.value?.click()
+  const input = inputRef.value
+  if (!input) return
+  // 先清空，保证连续选择同一个文件也能再次触发 change
+  input.value = ''
+  input.click()
 }
 
 function onPick(event) {

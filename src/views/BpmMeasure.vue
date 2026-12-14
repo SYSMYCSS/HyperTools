@@ -33,7 +33,7 @@
             @dragleave.prevent="dragOver = false"
             @drop.prevent="onDrop"
           >
-            <input class="cv-file-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.ogg,.opus,.aac,.aiff" @change="onPick" />
+            <input class="cv-file-input" type="file" accept="audio/*" @change="onPick" />
             <span class="cv-drop-icon">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 16V4m0 0l-4 4m4-4l4 4" />
