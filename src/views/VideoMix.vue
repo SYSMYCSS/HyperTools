@@ -313,7 +313,7 @@ import { computed, onBeforeUnmount, onMounted, ref, reactive } from 'vue'
 import { fetchFile } from '@ffmpeg/util'
 import ToolIcon from '../components/ToolIcon.vue'
 import { ensureEngine, getEngine, killEngine, subscribeEngine, coreState } from '../lib/ffmpegEngine'
-import { isAudioFile, isVideoFile } from '../lib/mediaKind.js'
+import { isAudioFile, isVideoFile, EMPTY_FILE_TIP, resolveReadableFile } from '../lib/mediaKind.js'
 import { formatBytes, readMediaMeta } from '../lib/pretty'
 import { createVideoPlayer } from '../lib/videoPlayer'
 import { getProxy, proxySize, shouldBuildProxy } from '../lib/proxyBuilder'
@@ -492,8 +492,20 @@ function audioElOf(clip) {
 }
 
 async function importVideoFiles(files) {
-  const list = Array.from(files || []).filter(isVideoFile)
-  if (!list.length) return
+  const raw = Array.from(files || [])
+  const readable = []
+  let broken = 0
+  for (const item of raw) {
+    const file = await resolveReadableFile(item)
+    if (file) readable.push(file)
+    else broken += 1
+  }
+  const list = readable.filter(isVideoFile)
+  if (!list.length) {
+    if (broken) showNotice(EMPTY_FILE_TIP)
+    return
+  }
+  if (broken) showNotice(EMPTY_FILE_TIP)
   const vStart = videoClips.value.length ? videoStarts.value[videoClips.value.length - 1] + clipLength(videoClips.value[videoClips.value.length - 1]) : 0
   let cursor = vStart
 
@@ -560,7 +572,16 @@ async function importVideoFiles(files) {
 }
 
 async function importAudioFiles(files) {
-  const list = Array.from(files || []).filter(isAudioFile)
+  const raw = Array.from(files || [])
+  const readable = []
+  let broken = 0
+  for (const item of raw) {
+    const file = await resolveReadableFile(item)
+    if (file) readable.push(file)
+    else broken += 1
+  }
+  const list = readable.filter(isAudioFile)
+  if (broken) showNotice(EMPTY_FILE_TIP)
   for (const file of list) {
     const meta = await readMediaMeta(file, 'audio')
     const url = URL.createObjectURL(file)

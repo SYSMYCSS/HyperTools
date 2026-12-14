@@ -252,6 +252,7 @@ import {
   parseTime
 } from '../lib/audioFormats'
 import { ensureEngine, getEngine, killEngine, subscribeEngine, coreState } from '../lib/ffmpegEngine'
+import { EMPTY_FILE_TIP, resolveReadableFile } from '../lib/mediaKind'
 
 const formats = OUTPUT_FORMATS
 const bitrates = BITRATES
@@ -402,8 +403,14 @@ async function addFiles(fileList) {
   const incoming = Array.from(fileList || [])
   if (!incoming.length) return
   let rejected = 0
+  let broken = 0
 
-  for (const file of incoming) {
+  for (const raw of incoming) {
+    const file = await resolveReadableFile(raw)
+    if (!file) {
+      broken += 1
+      continue
+    }
     const duplicate = jobs.value.some((j) => j.name === file.name && j.size === file.size && j.mtime === file.lastModified)
     if (duplicate) {
       rejected += 1
@@ -432,6 +439,7 @@ async function addFiles(fileList) {
   }
 
   if (rejected) showNotice(`已跳过 ${rejected} 个重复文件`)
+  if (broken) showNotice(EMPTY_FILE_TIP)
 }
 
 function onPick(event) {
@@ -440,9 +448,7 @@ function onPick(event) {
     showNotice('选择器没有返回文件（可能是浏览器未授权读取该文件），请换一个文件或换浏览器再试')
     return
   }
-  const empty = Array.from(list).filter((f) => !f.size)
   addFiles(list)
-  if (empty.length) showNotice(`读到 ${empty.map((f) => f.name || '(无名文件)').join('、')} 但内容为 0 字节，可能是浏览器没拿到文件数据`)
   event.target.value = ''
 }
 

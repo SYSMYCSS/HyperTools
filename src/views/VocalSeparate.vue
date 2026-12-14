@@ -144,7 +144,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import { StemSeparator, toStemInput } from '../lib/vocalSeparation'
-import { isAudioFile } from '../lib/mediaKind.js'
+import { isAudioFile, EMPTY_FILE_TIP, resolveReadableFile } from '../lib/mediaKind.js'
 import { REMOTE_UVR } from '../lib/modelSources.js'
 
 const MODEL_LABEL = REMOTE_UVR.label
@@ -221,12 +221,21 @@ function isAudio(file) {
   return isAudioFile(file)
 }
 
-function addFiles(list) {
-  const files = Array.from(list || []).filter(isAudio)
+async function addFiles(list) {
+  const raw = Array.from(list || [])
+  const readable = []
+  let broken = 0
+  for (const item of raw) {
+    const file = await resolveReadableFile(item)
+    if (file) readable.push(file)
+    else broken += 1
+  }
+  const files = readable.filter(isAudio)
   if (!files.length) {
-    showNotice('只支持音频文件，视频请先在「音频转换」里抽出音轨')
+    showNotice(broken ? EMPTY_FILE_TIP : '只支持音频文件，视频请先在「音频转换」里抽出音轨')
     return
   }
+  if (broken) showNotice(EMPTY_FILE_TIP)
   for (const file of files) {
     jobs.push(
       reactive({

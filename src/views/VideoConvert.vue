@@ -322,7 +322,7 @@ import { computed, onBeforeUnmount, onMounted, ref, reactive, watch } from 'vue'
 import { fetchFile } from '@ffmpeg/util'
 import ToolIcon from '../components/ToolIcon.vue'
 import { ensureEngine, getEngine, killEngine, subscribeEngine, coreState } from '../lib/ffmpegEngine'
-import { isAudioFile, isVideoFile } from '../lib/mediaKind.js'
+import { isAudioFile, isVideoFile, EMPTY_FILE_TIP, resolveReadableFile } from '../lib/mediaKind.js'
 import { formatBytes, formatDuration, formatResolution, readMediaMeta } from '../lib/pretty'
 import {
   AUDIO_BITRATES,
@@ -479,8 +479,14 @@ async function addFiles(fileList) {
   if (!incoming.length) return
   let duplicate = 0
   let unsupported = 0
+  let broken = 0
 
-  for (const file of incoming) {
+  for (const raw of incoming) {
+    const file = await resolveReadableFile(raw)
+    if (!file) {
+      broken += 1
+      continue
+    }
     const same = jobs.value.some(
       (j) => j.name === file.name && j.size === file.size && j.mtime === file.lastModified
     )
@@ -523,6 +529,7 @@ async function addFiles(fileList) {
 
   if (duplicate) showNotice(`已跳过 ${duplicate} 个已在队列里的相同文件`)
   if (unsupported) showNotice(`已跳过 ${unsupported} 个不是音视频的文件`)
+  if (broken) showNotice(EMPTY_FILE_TIP)
 }
 
 function onPick(event) {
@@ -531,9 +538,7 @@ function onPick(event) {
     showNotice('选择器没有返回文件（可能是浏览器未授权读取该文件），请换一个文件或换浏览器再试')
     return
   }
-  const empty = Array.from(list).filter((f) => !f.size)
   addFiles(list)
-  if (empty.length) showNotice(`读到 ${empty.map((f) => f.name || '(无名文件)').join('、')} 但内容为 0 字节，可能是浏览器没拿到文件数据`)
   event.target.value = ''
 }
 

@@ -324,7 +324,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import ToolIcon from '../components/ToolIcon.vue'
 import { detectBpm } from '../lib/bpmDetect'
-import { isAudioFile } from '../lib/mediaKind.js'
+import { isAudioFile, EMPTY_FILE_TIP, resolveReadableFile } from '../lib/mediaKind.js'
 import { sameOriginWorkerUrl } from '../lib/workerUrl'
 import spectrogramWorkerUrl from '../workers/spectrogram.worker.js?worker&url'
 
@@ -549,10 +549,16 @@ function isAudio(file) {
 
 /* ---------- 基础节拍计算 ---------- */
 
-function onPick(event) {
-  const file = event.target.files?.[0]
+async function onPick(event) {
+  const picked = event.target.files?.[0]
   event.target.value = ''
-  if (file) loadFile(file)
+  if (!picked) return
+  const file = await resolveReadableFile(picked)
+  if (!file) {
+    showError(EMPTY_FILE_TIP)
+    return
+  }
+  loadFile(file)
 }
 
 function onDrop(event) {
@@ -566,7 +572,12 @@ function onDrop(event) {
   loadFile(file)
 }
 
-async function loadFile(file) {
+async function loadFile(rawFile) {
+  const file = await resolveReadableFile(rawFile)
+  if (!file) {
+    showError(EMPTY_FILE_TIP)
+    return
+  }
   if (!isAudio(file)) {
     showError('只支持音频文件')
     return

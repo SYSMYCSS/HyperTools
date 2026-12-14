@@ -54,3 +54,41 @@ export function describeFile(file) {
   const mb = size >= 1024 * 1024 ? `${(size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(size / 1024))} KB`
   return `${file?.name || '未命名'}（${type}，${mb}）`
 }
+
+// 安卓上出现过的坑：浏览器把文件交过来时 size 是 0、名字只剩一串数字，
+// 看起来像选中了，实际上是个空壳。先尝试真的把字节读一遍：
+// 有的提供方 size 报 0 但内容能读出来，那就重建成正常的 File 继续用；
+// 读不出来就返回 null，交给页面提示用户换个来源。
+const EMPTY_FILE_TIP =
+  '这个文件在系统里是空的（0 字节，文件名也只剩数字），当前浏览器没把真实内容交过来。请在手机的「文件管理」里先把文件复制到「下载 / Download」目录再选它，或换系统自带 Chrome 打开本站；也可以直接在电脑上处理。'
+
+export { EMPTY_FILE_TIP }
+
+export async function resolveReadableFile(file, timeoutMs = 20000) {
+  if (!file) return null
+  if (file.size > 0) return file
+  const bytes = await readAllBytes(file, timeoutMs)
+  if (!bytes || !bytes.byteLength) return null
+  const name = file.name && /\.[a-z0-9]{2,5}$/i.test(file.name) ? file.name : `restored-${Date.now()}`
+  return new File([bytes], name, { type: file.type || '', lastModified: Date.now() })
+}
+
+function readAllBytes(file, timeoutMs) {
+  return new Promise((resolve) => {
+    let done = false
+    const finish = (value) => {
+      if (done) return
+      done = true
+      resolve(value)
+    }
+    try {
+      file
+        .arrayBuffer()
+        .then((buffer) => finish(buffer))
+        .catch(() => finish(null))
+    } catch (e) {
+      finish(null)
+    }
+    setTimeout(() => finish(null), timeoutMs)
+  })
+}

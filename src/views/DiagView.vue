@@ -38,6 +38,7 @@
             <li v-for="(f, i) in probe.files" :key="i">
               <span class="diag-name">{{ f.name || '(空文件名)' }}</span>
               <span class="diag-meta">type={{ f.type || '(空)' }} · size={{ f.size }} 字节 · lastModified={{ f.lastModified }}</span>
+              <span class="diag-meta">实读字节：{{ f.readText }}</span>
             </li>
           </ul>
           <p v-else class="diag-empty">还没有收到文件</p>
@@ -85,11 +86,31 @@ function log(id, text) {
 function onChange(probe, event) {
   probe.changes += 1
   const list = Array.from(event.target.files || [])
-  probe.files = list.map((file) => ({ name: file.name, type: file.type, size: file.size, lastModified: file.lastModified }))
+  probe.files = list.map((file) => ({ name: file.name, type: file.type, size: file.size, lastModified: file.lastModified, readText: '读取中…', raw: file }))
   log(probe.id, `change 触发，files.length=${list.length}`)
-  list.forEach((file) => log(probe.id, `文件 ${file.name || '(无名)'} · type=${file.type || '(空)'} · ${file.size} 字节`))
+  list.forEach((file, index) => {
+    log(probe.id, `文件 ${file.name || '(无名)'} · type=${file.type || '(空)'} · ${file.size} 字节`)
+    readBytes(file).then((text) => {
+      if (probe.files[index]) probe.files[index].readText = text
+      log(probe.id, `实读 ${file.name || '(无名)'} → ${text}`)
+    })
+  })
   // 立刻清空，方便重复测同一个文件
   event.target.value = ''
+}
+
+function readBytes(file) {
+  return new Promise((resolve) => {
+    try {
+      file
+        .arrayBuffer()
+        .then((buffer) => resolve(buffer.byteLength ? `${buffer.byteLength} 字节（内容可用）` : '0 字节（空壳）'))
+        .catch((err) => resolve(`读取失败：${err?.name || err}`))
+    } catch (err) {
+      resolve(`读取失败：${err?.name || err}`)
+    }
+    setTimeout(() => resolve('超过 20 秒没读完'), 20000)
+  })
 }
 
 function copyReport() {

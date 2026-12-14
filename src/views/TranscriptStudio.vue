@@ -307,7 +307,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import ToolIcon from '../components/ToolIcon.vue'
 import { engineIdForLanguage, findAsrModel, isModelCached, LocalAsr } from '../lib/localAsr.js'
 import { detectSpeechSpans } from '../lib/diarizeCore.js'
-import { describeFile, isAudioFile } from '../lib/mediaKind.js'
+import { describeFile, isAudioFile, EMPTY_FILE_TIP, resolveReadableFile } from '../lib/mediaKind.js'
 import { buildJson, buildRoles, buildSrt, buildTxt, formatClock, splitSentences } from '../lib/transcriptCore.js'
 
 const MAX_BYTES = 300 * 1024 * 1024
@@ -745,7 +745,12 @@ function onDrop(event) {
   if (file) handleFile(file)
 }
 
-async function handleFile(file) {
+async function handleFile(rawFile) {
+  const file = await resolveReadableFile(rawFile)
+  if (!file) {
+    error.value = EMPTY_FILE_TIP
+    return
+  }
   if (!isAudioFile(file)) {
     error.value = `请选择音频文件；视频文件请先转到音频。收到的文件：${describeFile(file)}`
     return
