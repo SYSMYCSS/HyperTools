@@ -27,3 +27,10 @@ FFmpeg 加载失败：@ffmpeg/ffmpeg 内部用 new URL('./worker.js', import.met
 （Failed to construct 'Worker': Script ... cannot be accessed from origin）。
 修复：ffmpegEngine.js 显式传 classWorkerURL，用 sameOriginWorkerUrl() 把 worker 产物拼回站点自身域；
 同源 worker（/assets/worker-DYSz7Krg.js）站点已可访问，无需额外上传。
+
+2026-12-14(排查):
+手机端导入继续失败（任何音频页、任何格式都读不出，连大小都没有）。
+改动：音频转换/视频转换的投放区由 section + JS input.click() 改为原生 label 包裹 input，走浏览器原生激活，
+并在 change 里增加两种情况提示：选择器返回 0 个文件、返回 0 字节文件。
+新增临时页面 /diag（文件导入诊断），三个不同配置的输入框 + 事件日志 + 一键复制结果，用来确认是 click 没触发、
+还是 Android 把文件交过来时 name/type/size 已经丢失。

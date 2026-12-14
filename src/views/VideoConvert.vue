@@ -227,14 +227,13 @@
         </section>
 
         <!-- 文件投放 -->
-        <section
+        <label
           class="cv-drop"
           :class="{ over: dragOver, compact: jobs.length > 0, empty: jobs.length === 0 }"
           @dragenter.prevent="dragOver = true"
           @dragover.prevent
           @dragleave.prevent="onDragLeave"
           @drop.prevent="onDrop"
-          @click="pickFiles"
         >
           <svg class="cv-drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 16V4" />
@@ -251,7 +250,7 @@
             accept="video/*"
             @change="onPick"
           />
-        </section>
+        </label>
 
         <Transition name="cv-fade">
           <p v-if="notice" class="cv-notice">{{ notice }}</p>
@@ -526,12 +525,15 @@ async function addFiles(fileList) {
   if (unsupported) showNotice(`已跳过 ${unsupported} 个不是音视频的文件`)
 }
 
-function pickFiles() {
-  inputRef.value?.click()
-}
-
 function onPick(event) {
-  addFiles(event.target.files)
+  const list = event.target.files
+  if (!list || !list.length) {
+    showNotice('选择器没有返回文件（可能是浏览器未授权读取该文件），请换一个文件或换浏览器再试')
+    return
+  }
+  const empty = Array.from(list).filter((f) => !f.size)
+  addFiles(list)
+  if (empty.length) showNotice(`读到 ${empty.map((f) => f.name || '(无名文件)').join('、')} 但内容为 0 字节，可能是浏览器没拿到文件数据`)
   event.target.value = ''
 }
 

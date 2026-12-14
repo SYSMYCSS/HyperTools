@@ -155,14 +155,13 @@
         </section>
 
         <!-- 文件投放 -->
-        <section
+        <label
           class="dropzone"
           :class="{ over: dragOver, compact: jobs.length > 0, empty: jobs.length === 0 }"
           @dragenter.prevent="dragOver = true"
           @dragover.prevent
           @dragleave.prevent="onDragLeave"
           @drop.prevent="onDrop"
-          @click="pickFiles"
         >
           <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 16V4" />
@@ -171,8 +170,8 @@
           </svg>
           <p class="dz-title">拖入音频或视频文件，或点击选择</p>
           <p class="dz-sub">支持 MP3 / WAV / FLAC / M4A / AAC / OGG / OPUS / WMA / AIFF 等，视频会自动提取音轨</p>
-          <input ref="inputRef" class="hidden-input" type="file" multiple accept="audio/*,video/*" @click.stop @change="onPick" />
-        </section>
+          <input ref="inputRef" class="hidden-input" type="file" multiple accept="audio/*,video/*" @change="onPick" />
+        </label>
 
         <Transition name="fade">
           <p v-if="notice" class="notice">{{ notice }}</p>
@@ -435,16 +434,15 @@ async function addFiles(fileList) {
   if (rejected) showNotice(`已跳过 ${rejected} 个重复文件`)
 }
 
-function pickFiles() {
-  const input = inputRef.value
-  if (!input) return
-  // 先清空，保证连续选择同一个文件也能再次触发 change
-  input.value = ''
-  input.click()
-}
-
 function onPick(event) {
-  addFiles(event.target.files)
+  const list = event.target.files
+  if (!list || !list.length) {
+    showNotice('选择器没有返回文件（可能是浏览器未授权读取该文件），请换一个文件或换浏览器再试')
+    return
+  }
+  const empty = Array.from(list).filter((f) => !f.size)
+  addFiles(list)
+  if (empty.length) showNotice(`读到 ${empty.map((f) => f.name || '(无名文件)').join('、')} 但内容为 0 字节，可能是浏览器没拿到文件数据`)
   event.target.value = ''
 }
 

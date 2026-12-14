@@ -17,6 +17,7 @@ import ApngCompose from './views/ApngCompose.vue'
 import CodecTool from './views/CodecTool.vue'
 import TextEncoding from './views/TextEncoding.vue'
 import SettingsView from './views/SettingsView.vue'
+import DiagView from './views/DiagView.vue'
 import { tools, findToolByPath, homePath } from './tools'
 import './style.css'
 import './styles/converter.css'
@@ -43,6 +44,8 @@ const router = createRouter({
     { path: homePath, component: HomeView },
     { path: '/category/:id', component: CategoryView },
     { path: '/settings', component: SettingsView },
+    // 临时诊断页：排手机端文件导入问题时用，确认后可删
+    { path: '/diag', component: DiagView },
     { path: '/', redirect: homePath },
     ...tools.map((tool) =>
       toolViews[tool.path]
